@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Грозный: как строился город. 2000–2026</title>
+<link rel="stylesheet" href="css/style.css?v=12">
+</head>
+<body>
+<div id="map"></div>
+<div id="haze"></div>
+<div id="vignette"></div>
+<div class="lb" id="lb-top"></div><div class="lb" id="lb-bot"></div>
+<div id="cap-scrim"></div>
+
+<header id="title">
+  <div class="kicker">Музей ЧГУ им. А. А. Кадырова</div>
+  <h1>Грозный</h1>
+  <div class="sub">Как строился город · 2000–2026</div>
+</header>
+
+<div id="cinema-hud" hidden>
+  <span id="cin-step">1 / 16</span>
+  <button id="cin-pause" title="Пауза или продолжение кинопоказа">Пауза</button>
+  <button id="cin-next" title="Следующая сцена">Далее ›</button>
+  <button id="cin-exit" title="Выйти из кинопоказа">✕ Выйти</button>
+</div>
+
+<aside id="panel">
+  <button id="panel-close" class="panel-close" aria-label="Скрыть панель">×</button>
+  <div class="stats">
+    <div class="stat"><b id="st-built">0</b><span>построено с&nbsp;2000&nbsp;года</span></div>
+    <div class="stat"><b id="st-total">0</b><span>всего зданий</span></div>
+    <div class="stat"><b id="st-pop">—</b><span id="st-pop-l">жителей</span></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="year" class="on">Год</button>
+    <button data-tab="all">Объекты</button>
+    <button data-tab="chgu">ЧГУ</button>
+  </nav>
+  <div class="tabbody" id="tab-year"></div>
+  <div class="tabbody" id="tab-all" hidden></div>
+  <div class="tabbody" id="tab-chgu" hidden></div>
+</aside>
+
+<div id="card" hidden></div>
+
+<div id="diff-bar" hidden>
+  <span class="diff-title">Сравнение лет</span>
+  <div class="diff-sel">
+    <label>От <select id="diff-a" aria-label="Начальный год"></select></label>
+    <span class="diff-sep">—</span>
+    <label>До <select id="diff-b" aria-label="Конечный год"></select></label>
+  </div>
+  <div class="diff-presets" id="diff-presets">
+    <button data-a="1999" data-b="2010">2000–2010</button>
+    <button data-a="2010" data-b="2020">2010–2020</button>
+    <button data-a="2020" data-b="2026">2020–2026</button>
+    <button data-a="1999" data-b="2026">2000–2026</button>
+  </div>
+  <span id="diff-kpi" class="diff-kpi"></span>
+  <button id="diff-close" class="diff-x" aria-label="Закрыть сравнение">×</button>
+</div>
+
+<div id="stamp"><div id="stamp-y">2000</div><div id="stamp-n"></div><div id="stamp-h">Коснитесь экрана, чтобы управлять картой</div></div>
+
+<div id="caption"><div id="cap-y"></div><div id="cap-t"></div><div id="cap-x"></div></div>
+
+<div id="tools">
+  <button id="btn-tour" title="Автоматический показ главных строек по годам">▶ Кинопоказ</button>
+  <button id="btn-panel-toggle" title="Открыть хронику и список объектов">Хроника</button>
+  <button id="btn-city" title="Показать весь город">Весь город</button>
+  <button id="btn-center" title="Центр города">Центр</button>
+  <button id="btn-chgu" title="Чеченский государственный университет">ЧГУ</button>
+  <div class="seg" id="color-mode" role="group" aria-label="Вид карты">
+    <button data-mode="time" class="on" title="Раскраска по времени постройки">Время</button>
+    <button data-mode="epoch" title="Раскраска по эпохам застройки">Эпохи</button>
+    <button data-mode="height" title="Раскраска по этажности зданий">Этажи</button>
+  </div>
+  <div class="seg" id="atmo-seg" role="group" aria-label="Освещение">
+    <button data-atmo="night" class="on" title="Ночное освещение (клавиша L)">Ночь</button>
+    <button data-atmo="sunset" title="Закатное освещение (клавиша L)">Закат</button>
+    <button data-atmo="day" title="Дневное освещение (клавиша L)">День</button>
+  </div>
+  <button id="btn-diff" title="Сравнить застройку между двумя годами">Сравнить</button>
+  <button id="btn-3d" title="Переключить наклон камеры">2D</button>
+  <button id="btn-about" title="О данных">О данных</button>
+</div>
+
+<footer id="timeline">
+  <div id="tl-ctrl">
+    <button id="play" aria-label="Запустить">
+      <svg viewBox="0 0 24 24" id="ico-play"><path d="M7 4.5v15l13-7.5z"/></svg>
+      <svg viewBox="0 0 24 24" id="ico-pause" hidden><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>
+    </button>
+    <button id="speed" title="Скорость воспроизведения">1×</button>
+    <div id="year">2000</div>
+  </div>
+  <div id="scrub">
+    <div id="bar-tip" hidden></div>
+    <div id="bars"></div>
+    <div id="track"><div id="fill"></div><div id="thumb"></div></div>
+    <div id="ticks"></div>
+  </div>
+  <div id="legend">
+    <span><i class="sw sw-old"></i>застройка до 2000 года</span>
+    <span><i class="sw sw-new"></i>построено с 2000 года</span>
+    <span><i class="sw sw-hot"></i>новое в этом году</span>
+    <span><i class="sw sw-k"></i>строится</span>
+    <span><i class="sw sw-u"></i>корпуса ЧГУ</span>
+  </div>
+</footer>
+
+<div id="about" class="modal" hidden>
+  <div class="sheet">
+    <button class="close" id="about-close" aria-label="Закрыть">×</button>
+    <h2>О карте и данных</h2>
+    <p>Карта показывает здания Грозного, которые существуют сегодня, и год, когда каждое из них появилось. Ползунок внизу перемещает город во времени — от 2000 до 2026 года.</p>
+    <h3>Откуда взяты годы постройки и контуры</h3>
+    <ul>
+      <li><b>Знаковые объекты</b> — мечети, высотные комплексы, стадионы, вузы, школы, больницы. Точные даты открытия и восстановления взяты из опубликованных источников.</li>
+      <li><b>Кадастр Росреестра (НСПД)</b> — официальный год ввода в эксплуатацию и этажность зданий из Национальной системы пространственных данных.</li>
+      <li><b>Данные OpenStreetMap</b> — год постройки и этажность, указанные картографами-добровольцами. Если крупное здание появилось на карте там, где район уже был отрисован раньше, учитывается дата его появления; одинаковые дома одного жилого комплекса получают общий год.</li>
+      <li><b>Спутниковые контуры и хронология</b> — недостающие постройки дополнены по распознанным спутниковым контурам Microsoft ML Buildings (Overture Maps), а год для остальной застройки определён по спутниковым снимкам Landsat и Sentinel (наборы данных DLR World Settlement Footprint Evolution и WSF 2019). Точность спутниковой оценки — несколько лет.</li>
+    </ul>
+    <p>Дома, восстановленные или построенные заново на месте прежней застройки, спутниковая оценка относит к периоду до 2000 года: по снимкам такая территория считалась застроенной и раньше. Поэтому карта точнее всего показывает рост города на новых территориях, здания с кадастровыми датами и появление знаковых объектов.</p>
+    <h3>Источники</h3>
+    <p class="small">Контуры зданий, дороги, границы: © участники OpenStreetMap (лицензия ODbL, выгрузка Geofabrik); Microsoft ML Buildings / Overture Maps (CDLA-Permissive-2.0). Кадастровые данные (год ввода и этажность): Росреестр (НСПД). Спутниковые данные: World Settlement Footprint Evolution и WSF 2019, © DLR (CC BY 4.0). Население: Росстат, переписи 2002, 2010 и 2021 годов.</p>
+    <p class="small" id="about-stats"></p>
+  </div>
+</div>
+
+<div id="loading">Загрузка карты…</div>
+
+<script src="lib/deck.gl.min.js"></script>
+<script src="data/meta.js?v=9"></script>
+<script src="data/boundary.js?v=3"></script>
+<script src="data/areas.js?v=3"></script>
+<script src="data/roads.js?v=3"></script>
+<script src="data/buildings.js?v=8"></script>
+<script src="data/trees.js?v=4"></script>
+<script src="data/corrections.js"></script>
+<script src="js/models.js?v=2"></script>
+<script src="js/models_civic.js?v=1"></script>
+<script src="js/models_landmarks.js?v=1"></script>
+<script src="js/app.js?v=35"></script>
+</body>
+</html>
